@@ -1,0 +1,4 @@
+interface:
+  display_name: "知路 · 个人知识地图"
+  short_description: "从零散线索梳理全貌、盲区和行动顺序，生成交互地图与可编辑笔记"
+  default_prompt: "用 $knowledge-map 帮我梳理跨境电商。我只听过亚马逊和独立站，想先看全貌，再模拟一笔订单。"
