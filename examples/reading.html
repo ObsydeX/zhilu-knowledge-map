@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>小型读剧会 · 从选定剧本到桌读 · 知路</title><style>
+*{box-sizing:border-box}
+:root{--ink:#182941;--muted:#54657c;--blue:#234dc5;--teal:#00786d;--orange:#ad520e;--paper:#f5f7fa;--line:#dce3ec;--pale:#edf2ff}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Microsoft YaHei UI","PingFang SC","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:44px;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #952589;outline-offset:3px;border-radius:5px}
+button:hover,a:hover{color:var(--blue)}
+svg{display:block;flex-shrink:0}
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flex,.btn,.brand,nav,.tabs,.cap,.legend,.legend span,.goal,.actionTitle,.stepTitle{display:flex;align-items:center;gap:9px}
+.split{justify-content:space-between}
+.wrap{width:min(1192px,92%);margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:72px}
+.logo{width:38px;height:38px}
+.brand{font-size:21px;font-weight:800;letter-spacing:1px}
+.brand small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0;border-left:1px solid #c4cfdc;padding-left:13px;margin-left:4px}
+nav{align-self:stretch;gap:32px}
+nav button{align-self:stretch;font-size:15px;position:relative;color:var(--muted);font-weight:600;padding:0 4px}
+nav [aria-pressed=true]{color:var(--blue)}
+nav [aria-pressed=true]:after{content:"";height:3px;position:absolute;bottom:0;left:0;right:0;background:var(--blue);border-radius:4px 4px 0 0}
+.btn{font-size:14px;font-weight:600;justify-content:center;border-radius:9px;padding:0 15px;min-height:44px;text-decoration:none}
+.download{justify-self:end;background:white;border:1px solid #ccd6e2;color:#34455e}
+.download:hover{border-color:#9eafe2;background:#f8faff}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:#173d9f;color:white}
+.intro{margin:30px auto 24px;gap:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3vw,38px);line-height:1.32;letter-spacing:-1px}
+.tag{display:inline-block;font-weight:600;font-size:12px;color:#4e6079;background:#e6ebf2;border-radius:5px;padding:3px 9px;letter-spacing:.04em}
+.headline{gap:14px}
+.lead{margin-top:8px;color:var(--muted);font-size:16px}
+.lead b{color:var(--blue)}
+.goal{gap:13px;flex-shrink:0;font-size:14px;color:var(--muted)}
+.tabs{gap:2px;background:#e6ebf2;padding:4px;border-radius:11px}
+.tabs button{padding:0 16px;font-size:14px;border-radius:8px;font-weight:600}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #2434551a;color:var(--blue)}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 10px #283e6205}
+.explore{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(345px,1fr);overflow:hidden}
+.left{display:flex;flex-direction:column}
+.toolbar{padding:13px 24px;border-bottom:1px solid #e4eaf1;flex-wrap:wrap}
+.cap{font-size:17px;font-weight:700;line-height:1.5}
+.num{font:600 13px/1.2 Consolas,monospace;letter-spacing:.05em;color:var(--blue)}
+.switch{font-size:14px;font-weight:600;color:var(--blue);gap:6px;padding:0 3px}
+.mapArea{display:flex;flex:auto;flex-direction:column;background-color:#fbfcff;background-image:radial-gradient(#cbd8e588 .8px,transparent .95px);background-size:16px 16px}
+.board{margin:auto 0;width:100%;position:relative;aspect-ratio:760/328}
+.roads{width:100%;height:100%;position:absolute;inset:0}
+.station{--hue:var(--blue);--halo:#e1e9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--hue);width:21%;height:64px;position:absolute;transform:translate(-50%,-50%);left:var(--x);top:var(--y);border-radius:10px}
+.green{--hue:var(--teal);--halo:#d4f3ec}
+.amber{--hue:var(--orange);--halo:#ffebcf}
+.disc{width:46px;height:46px;background:white;border:2.5px solid var(--hue);border-radius:50%;box-shadow:0 0 0 4px #fbfcff;display:grid;place-items:center;color:var(--hue);transition:box-shadow .18s}
+.disc .ic{width:23px;height:23px}
+.station .name{position:absolute;font-size:clamp(14px,1.2vw,16px);font-weight:700;color:var(--ink);line-height:1.5;top:-22px}
+.station.low .name{top:auto;bottom:-22px}
+.station:hover .disc{box-shadow:0 0 0 7px var(--halo)}
+.station[aria-pressed=true] .disc{background:var(--hue);color:white;box-shadow:0 0 0 4px #fff,0 0 0 10px var(--halo)}
+.station[aria-pressed=true] .name{color:var(--hue)}
+.begin{position:absolute;top:calc(100% + 5px);background:var(--halo);color:var(--hue);border-radius:6px;font-size:12px;line-height:1.5;padding:3px 9px;font-weight:700;white-space:nowrap}
+.roads+.station .begin{left:calc(50% + 19px)}
+.detail p.exercise{margin-top:11px;padding-left:12px;border-left:3px solid #b3c5f8;font-size:14px}
+.exercise b{color:var(--blue)}
+.legend{gap:22px;justify-content:center;padding:15px 20px 20px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.legend span{gap:7px}
+.legend i{width:20px;height:4px;border-radius:3px;background:var(--blue)}
+.legend span:nth-child(2) i{background:var(--teal)}
+.legend span:nth-child(3) i{background:var(--orange)}
+.legend span:last-child i{background:none;border-top:2px dashed var(--orange);border-radius:0;height:0}
+.detail{padding:24px 27px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.seq{font:14px/1.4 Consolas,monospace;color:var(--muted)}
+.detail h3{font-size:25px;margin:15px 0 5px;line-height:1.45}
+.detail p{color:#40516a;line-height:1.8}
+.detail hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.pair{margin:13px 0 6px;color:var(--teal);font-size:16px;font-weight:700}
+.next{margin-top:auto;color:var(--blue);justify-content:flex-start;padding:10px 0 0;align-self:flex-start;text-align:left}
+.next:hover{text-decoration:underline}
+.index{padding:6px 18px 10px}
+.entry{display:grid;width:100%;grid-template-columns:26px 90px 1fr;gap:10px;align-items:center;text-align:left;font-size:14px;border-bottom:1px solid #edf0f6;padding:8px 12px}
+.entry:last-child{border:0}
+.entry[aria-pressed=true]{background:var(--pale);color:var(--blue);border-radius:8px}
+.entry:hover{background:#f5f8ff}
+.entry .explain{color:var(--muted)}
+.entry em{font-style:normal;font-weight:700}
+.actions{padding:22px 25px 25px;margin-top:20px}
+.actionTitle{gap:15px;align-items:baseline;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;gap:23px}
+.step{padding-right:22px;border-right:1px solid var(--line)}
+.step:last-child{border:0;padding-right:0}
+.stepTitle{font-size:17px;gap:10px}
+.when{font-size:13px;background:#e7eeff;color:var(--blue);padding:3px 9px;border-radius:6px;flex-shrink:0}
+.step:nth-child(2) .when{background:#def4ee;color:#00675b}
+.step:nth-child(3) .when{background:#eef1f6;color:var(--muted)}
+.step p{font-size:14px;line-height:1.75;color:#43546d;margin-top:8px}
+footer{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;padding:14px 0 24px;gap:12px}
+footer .switch{flex-shrink:0}
+[hidden]{display:none!important}
+.mobileInfo{display:none}
+@media(max-width:1060px){
+.wrap{width:94%}
+.explore{grid-template-columns:minmax(0,1fr) 325px}
+.intro{align-items:flex-start;flex-wrap:wrap;gap:14px}
+.disc{width:39px;height:39px}
+.station .name{top:-17px}
+.station.low .name{top:auto;bottom:-17px}
+.begin{top:calc(100% - 1px)}
+.detail{padding:21px}
+.detail h3{font-size:22px}
+.legend{gap:14px}
+.steps{gap:16px}
+.step{padding-right:14px}
+.stepTitle{font-size:16px}
+}
+@media(max-width:880px){
+.explore{display:block}
+.board{max-width:710px;margin:auto}
+.detail{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.detail hr{display:none}
+.detail h3{margin-top:9px}
+.brand small{display:none}
+.goal{gap:9px}
+.stepTitle{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:640px){
+.wrap{width:calc(100% - 32px)}
+header .wrap{grid-template-columns:1fr 1fr;min-height:0;padding-top:10px;row-gap:7px}
+.brand{font-size:19px;gap:7px}
+.brand small{display:block;font-size:12px;margin-left:0;padding-left:7px}
+.logo{width:32px;height:32px}
+nav{grid-row:2;grid-column:1/-1;justify-content:space-around;gap:10px}
+nav button{flex:auto;min-height:46px}
+.download{font-size:13px;padding:0 10px;gap:6px}
+.intro{margin:20px 0 17px}
+.lead{font-size:15px;line-height:1.75}
+.goal{width:100%;justify-content:space-between;font-size:13px}
+.tabs button{padding:0 13px}
+.toolbar{padding:7px 15px}
+.cap{font-size:16px}
+.detail{display:block;padding:18px}
+.detail hr{display:block;margin:15px 0}
+.detail h3,.pair{margin-top:8px}
+.board{aspect-ratio:auto;padding:16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roads{display:none}
+.station,.station.low{position:static;transform:none;width:100%;height:auto;justify-content:flex-start;flex-direction:row;gap:7px;padding:9px 6px;border-radius:9px;background:white;border:1px solid #dae3ed}
+.station .name{position:static;font-size:14px;white-space:nowrap}
+.station .name:before{content:attr(data-order);font-size:11px;font-family:Consolas,monospace;color:var(--muted);margin-right:4px}
+.disc{width:30px;height:30px;border-width:1.5px}
+.disc .ic{width:17px;height:17px}
+.station[aria-pressed=true],.station:hover{background:var(--halo);border-color:var(--hue)}
+.station[aria-pressed=true] .disc,.station:hover .disc,.station .disc{box-shadow:none}
+.begin,.legend span.extra{display:none}
+.legend{padding:0 14px 16px;gap:17px;font-size:12px}
+.index{padding:6px 10px 10px}
+.entry{grid-template-columns:22px 1fr;gap:0 9px;padding:8px}
+.entry .explain{grid-column:2;font-size:13px}
+.actions{padding:18px;margin-top:16px}
+.actionTitle{gap:6px;align-items:flex-start;flex-direction:column}
+.steps{grid-template-columns:1fr;margin-top:14px}
+.step{padding:0 0 15px;border:0;border-bottom:1px solid var(--line)}
+.step:last-child{padding-bottom:0}
+.stepTitle{flex-direction:row;align-items:center}
+footer{align-items:start;flex-direction:column;gap:2px}
+.mobileInfo{display:block;font-size:13px;color:var(--muted);padding:12px 16px 0}
+.board{padding-top:11px}
+}
+@media(max-width:365px){
+.brand small{display:none}
+.station .name{font-size:13px}
+.station .name:before{font-size:10px;margin-right:3px}
+.station,.station.low{padding-inline:4px;gap:4px}
+.disc{width:26px;height:26px}
+.board{padding-inline:8px;gap:7px}
+.tabs button{padding-inline:9px}
+.goal{gap:3px}
+.legend{gap:11px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Shared reading and learning surfaces */
+body{overflow-wrap:anywhere}
+.intro>div:first-child,.left,.steps>div,.studygrid>div,.goal{min-width:0}
+.headline,.tabs,.pair,.actionTitle,.stepTitle,.toolbar,.goal{flex-wrap:wrap}
+.tag{flex-shrink:0}
+.goal{max-width:48%}
+.tabs button{padding-inline:13px}
+.lead{max-width:770px}
+.link,.ref,.resources a,.model{font-weight:600;color:var(--blue);font-size:14px}
+.link:hover,.ref:hover{text-decoration:underline}
+.link{min-width:44px}
+.ref{display:inline-block;vertical-align:baseline;padding-inline:4px;text-decoration:underline;text-underline-offset:3px}
+#pit{margin-top:6px}
+summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--blue);font-weight:600;font-size:14px}
+summary:focus-visible,textarea:focus-visible{outline:3px solid #952589;outline-offset:2px}
+.detail{padding:21px 25px 16px}
+.detail h3{margin-top:10px}
+.detail hr{margin:10px 0}
+.pair{margin-top:6px;gap:6px}
+.pair small{font-size:13px;border-radius:5px;background:#def4ee;padding:1px 6px;color:#00665b}
+.next{padding:0;margin:0}
+#blind,.detail p.exercise{font-size:14px;color:#4c5e74;margin:3px 0 10px}
+#blind{background:#fff7e9;padding:9px 12px;border-radius:6px;color:#78400c}
+.seq{white-space:nowrap}
+.disc{font-size:15px;font-weight:700}
+.legend span i{background:var(--tone)!important;border:0!important;height:4px!important}
+.legend span.extra i{background:transparent!important;border-top:2px dashed #aa530f!important;height:0!important}
+.entry{grid-template-columns:25px minmax(70px,auto) 1fr}
+.entry em{max-width:125px}
+.station .name{text-align:center}
+#count{margin-left:auto}
+.steps{row-gap:18px}
+.step:nth-child(3n){border:0;padding-right:0}
+.stepTitle{gap:8px;font-size:16px}
+.step label{cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px;max-width:100%}
+.step input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.step input:checked+span{color:var(--teal);text-decoration:line-through}
+.step p{margin-top:2px}
+.step details{font-size:14px}
+.step summary{font-weight:500;color:#435a7a}
+.step details p{color:#185e54}
+.actions{padding-bottom:12px}
+.steps{margin-top:8px}
+.resources{margin-top:20px;padding:22px 25px}
+.scope,.resources .hint{margin-top:6px}
+.source{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;display:flex;gap:16px;align-items:baseline;font-size:14px;scroll-margin-top:16px}
+.source>a,.source>b{flex:0 0 34%;line-height:1.65}
+.source>a{min-height:44px;display:flex;align-items:center;text-underline-offset:4px}
+.source span{color:var(--muted)}
+.source:target{background:#f5f8ff}
+.model{display:flex;align-items:center;min-height:44px}
+.studygrid{display:grid;grid-template-columns:1.7fr 1fr}
+.studygrid>div{padding:28px 30px}
+.journal{border-left:1px solid var(--line)}
+textarea{display:block;width:100%;height:210px;margin:18px 0;border:1px solid #b5c4d6;border-radius:9px;padding:14px;resize:vertical;font:inherit;color:inherit;background:#fcfdff}
+#qnav{gap:5px;flex-wrap:wrap;margin:12px 0 18px}
+#qnav button{min-width:44px;padding:0 5px;border:1px solid var(--line);border-radius:8px}
+#qnav [aria-pressed=true]{border:2px solid #234dc5;color:var(--blue);background:var(--pale);font-weight:700}
+#choices{display:grid;gap:10px;margin-top:16px}
+#choices button{padding:12px 16px;text-align:left;background:#fbfcff;border:1px solid #dce3ec;border-radius:9px}
+#choices button:hover{border-color:var(--blue)}
+#choices .right,#feedback.right{background:#e4f8f1;color:#086357}
+#choices .wrong,#feedback.wrong{background:#fff2e4;color:#884411}
+#feedback:not(:empty){padding:12px 16px;margin-top:14px;border-radius:8px}
+#quizbox>.flex:last-child,#save{margin-top:18px;flex-wrap:wrap}
+.network{margin:auto 0;padding:18px 24px}
+.netgroup+.netgroup{margin-top:18px}
+.netgroup h3{font-size:14px;color:var(--tone);margin-bottom:8px}
+.netrow{display:flex;gap:12px;flex-wrap:wrap}
+.tile{background:#fff;border:1px solid #cdd8e5;min-width:0;flex:1 0 26%;max-width:100%;display:flex;align-items:center;text-align:left;gap:10px;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700}
+.tile span{min-width:0}
+.tile small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.tile .ic{color:var(--tone)}
+.tile[aria-pressed=true]{background:var(--pale);border:1.5px solid var(--blue);color:var(--blue)}
+.tile.related{border-color:var(--teal)}
+.tile.related small{color:#006455}
+#nettrail{font-size:14px;padding:10px 12px;border-radius:8px;background:#eef4ff;margin-top:18px;color:#21457b}
+.station.low .begin{top:auto;bottom:calc(100% + 3px)}
+.station .begin{max-width:112px;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:641px){
+ .steps:has(.step:only-child){grid-template-columns:1fr}
+ .steps:has(.step:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .step:last-child{border-right:0;padding-right:0}
+ .station.end .begin{left:auto;right:calc(50% + 18px)}
+ .station.low.leftmost .begin{right:auto;left:calc(50% + 18px)}
+}
+@media(max-width:1060px){.goal{max-width:100%}.detail{padding:16px}.steps .stepTitle{align-items:flex-start}.stepTitle .when{align-self:flex-start}.tile{flex-basis:40%}}
+@media(max-width:880px){.studygrid{display:block}.journal{border-top:1px solid var(--line);border-left:0}.detail{grid-template-columns:1fr 1fr}.stepTitle{gap:2px}.intro{flex-wrap:wrap}}
+@media(max-width:640px){
+ .studygrid>div,.resources,.detail{padding:18px}
+ .goal{flex-wrap:wrap}.tabs{max-width:100%}.tabs button{padding-inline:10px;font-size:13px}
+ .tag{letter-spacing:0}.headline{gap:8px}
+ .source{display:block}.source span{display:block;margin:3px 0}
+ .entry{grid-template-columns:22px 1fr}.entry em{max-width:100%}
+ .step{border-right:0!important;border-bottom:1px solid var(--line)!important;padding:0 0 5px}
+ .step:last-child{border-bottom:0!important}
+ .stepTitle{gap:10px;align-items:center!important}.stepTitle .when{align-self:center}
+ .steps{gap:8px}#count{margin:0}
+ .detail hr{margin:8px 0}
+ .station .name{white-space:normal;text-align:left;min-width:0}
+ .disc{flex:none}.network{padding:12px}.netrow{gap:7px}.tile{padding:8px;gap:6px;font-size:14px}
+ .tile .ic{width:16px;height:16px}.netgroup+.netgroup{margin-top:8px}
+ .legend{gap:12px}.legend span{gap:4px}
+ .legend i{width:15px}
+ .stepTitle{flex-direction:row}
+}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-0" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+<symbol id="i-1" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l2-6h16l2 6a3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 8.66 9 3.33 3.33 0 0 1 2 9ZM9 21v-6h6v6"/></symbol>
+<symbol id="i-2" viewBox="0 0 24 24"><path d="M3 9h5l12-5v15L8 14H3zM8 9v5l3 7H7l-2-7"/></symbol>
+<symbol id="i-3" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+<symbol id="i-4" viewBox="0 0 24 24"><path d="M5 18H2V5h12v13H9M14 9h5l3 5v4h-2m-6 0h2"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+<symbol id="i-5" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><path d="m9 10 2 2 4-4"/></symbol>
+<symbol id="i-6" viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v4a5 5 0 0 1-5 5h-4M3 12h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/></symbol>
+<symbol id="i-7" viewBox="0 0 24 24"><path d="M4 3v17h17M9 16v-4m5 4V7m5 9V4"/></symbol>
+<symbol id="i-8" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14"/></symbol>
+<symbol id="i-9" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-7 8l-5 5 5 5 5-5a6 6 0 0 0 8-7l-4 4-6-6z"/></symbol>
+<symbol id="i-10" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-11" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 9-9m-4 0h4v4"/></symbol>
+<symbol id="i-12" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M7 12l3 3 7-7"/></symbol>
+<symbol id="i-13" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M9 15C-3 3 22-4 19 10q0 2-4 5H9z"/></symbol>
+<symbol id="i-14" viewBox="0 0 24 24"><path d="M9 15l6-6M8 10l-4 4a4 4 0 0 0 6 6l4-4M10 8l4-4a4 4 0 0 1 6 6l-4 4"/></symbol>
+<symbol id="i-15" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+  <div class="brand"><svg aria-hidden="true" class="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#234dc5"/><path d="m6 29 7-18 7 14 7-14 7 18-7-5-7 7-7-7z" fill="#83e3d0"/><path d="m6 29 7-18 7 14 7-14 7 18" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" fill="none"/><circle cx="27" cy="11" r="4" fill="#ffcc73" stroke="#234dc5" stroke-width="1.5"/></svg>知路<small>个人知识地图</small></div>
+
+  <nav aria-label="学习视图"><button id="home" aria-pressed="true">知识地图</button><button id="review" aria-pressed="false">自测与笔记</button></nav>
+  <a class="btn download" id="download" download><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>导出笔记</a>
+</div></header>
+<main class="wrap">
+  <section id="demo" aria-labelledby="subject">
+  <div class="intro flex split">
+    <div><div class="flex headline"><h1 id="subject"></h1><span class="tag" id="layout"></span></div>
+    <p class="lead" id="lead" aria-live="polite"></p></div>
+    <div class="goal"><span>我的目标</span><div id="goals" class="tabs" role="group" aria-label="选择目标"></div></div>
+  </div>
+  <div class="explore card">
+    <section class="left" aria-labelledby="mapHead">
+      <div class="toolbar flex split"><h2 class="cap" id="mapHead"><span class="num">01</span>全局地图</h2><button class="flex switch" id="toggle"></button></div>
+      <div class="mapArea" id="mapArea">
+        <p class="mobileInfo" id="mob"></p>
+        <div id="board" role="group" aria-label="点选知识节点查看相关解释"></div>
+        <div id="legend" class="legend" aria-label="图例"></div>
+      </div>
+      <div class="index" id="index" role="group" aria-label="全部知识点" hidden></div>
+    </section>
+    <aside class="detail" id="detail" aria-label="当前知识点">
+      <div><div class="flex split"><h2 class="cap"><span class="num">02</span>知识清单</h2><span class="seq" id="seq"></span></div>
+        <h3 id="topic" aria-live="polite"></h3><p id="meaning"></p><div id="models"></div>
+        <details id="pit"><summary>容易忽略的地方</summary><p id="blind"></p></details>
+      </div><hr>
+      <div>
+        <div class="flex split"><h2 class="cap"><span class="num">03</span>关联机制</h2><button id="more" class="link"></button></div>
+        <div id="edge" aria-live="polite"><div class="flex pair" id="pair"></div><p id="relation"></p></div>
+        <p class="exercise" id="exercise" hidden></p>
+        <div class="flex split"><button class="btn next" id="next"></button><button class="link" id="quiz">自测</button></div>
+      </div>
+    </aside>
+  </div>
+  <section class="actions card">
+    <div class="actionTitle"><h2 class="cap"><span class="num">04</span>行动路径</h2><p class="hint" id="hint"></p><span class="seq" id="count" aria-live="polite"></span></div>
+    <div class="steps" id="steps"></div>
+  </section>
+  </section>
+  <section id="study" hidden>
+    <div class="intro flex split"><div><h1 id="studyTitle"></h1><p class="lead" id="stats"></p></div>
+      <button class="btn primary" id="return">返回地图</button></div>
+    <div class="card studygrid"><div id="quizbox">
+      <div class="flex split"><h2 class="cap" id="qname"></h2><span id="qnum" class="seq"></span></div>
+      <div id="qnav" class="flex" role="group" aria-label="选择自测题"></div>
+      <h3 id="question" aria-live="polite"></h3><div id="choices"></div><p id="feedback" role="status"></p>
+      <div class="flex split"><button class="link" id="reread"></button><button class="btn primary" id="forward">下一题</button></div>
+    </div>
+    <div class="journal"><h2 class="cap"><label for="memo">我的笔记</label></h2>
+      <textarea id="memo" placeholder="试着用自己的话解释一条关系，记下还没弄清的地方。"></textarea>
+      <p class="hint">导出笔记会把两个视图的内容、任务勾选、自测记录和随笔一起保存为 Markdown。把笔记发回对话即可接着学。</p>
+      <button id="save" class="btn download">导出 Markdown</button>
+    </div></div>
+  </section>
+  <section class="card resources"><h2 class="cap">范围与资料</h2><p class="scope" id="scope"></p><p class="hint" id="input"></p><div id="sources"></div></section>
+  <footer><span id="storage" role="status"></span><button id="bottom" class="flex switch">自测与笔记</button></footer>
+</main>
+<script type="application/json" id="payload">{"data":{"title":"小型读剧会 · 从选定剧本到桌读","scope":"虚构短剧《杯底》已选定。假设四位朋友已有手机，可免费借用一间安静的房间。用 12 分钟检验一处剧情能否被听懂。真实场地和人员档期仍待确认。","input":"剧本已经选好了。我只想到了招演员、找场地，还想带大家做一次不用花钱的桌读演练。","layout":"network","nodes":[{"id":"cast","name":"招演员","group":"人员与空间","icon":"horn","status":"你提到的","meaning":"请两位朋友分读阿禾和小满，第三人主持、计时并兼读舞台提示，第四人当没看过剧本的听众。","blind":"把剧本发到全员群，听众就可能凭记忆补全漏读的动作。","practice":"主持人先口头分工，只给两位演员看「剧本选段」。让听众背对演员，先别往下看。","quiz":{"q":"两位演员已到，另外两位怎样分工更方便检验剧情？","choices":["一人主持兼旁白，一人脱稿听","两人都跟着剧本核对台词"],"answer":"一人主持兼旁白，一人脱稿听","why":"留一位没看过文本的人，才能发现声音里缺失的信息。"},"refs":[]},{"id":"venue","name":"找场地","group":"人员与空间","icon":"pin","status":"你提到的","meaning":"用四个人现有的免费空间。听众坐在最远的位置，闭眼听一句与剧情无关的试音。","blind":"桌子坐得下四个人，也可能有噪声盖住轻声说的词。","practice":"请一人正常说「蓝杯旁边有三颗糖」。听众若复述不出颜色或数量，就移近座位，用另一句话再试。","quiz":{"q":"哪项结果更支持直接开始桌读？","choices":["房间正好有四把椅子","远端听众能复述试音里的颜色和数量"],"answer":"远端听众能复述试音里的颜色和数量","why":"座位数只说明坐得下，复述才检验了听辨条件。"},"refs":[]},{"id":"scene","name":"剧本选段","group":"文本与目标","icon":"book","status":"剧本已选","meaning":"《杯底》唯一一场。阿禾「我的钥匙呢？」〔小满把钥匙压在杯底。〕小满「我陪你再找一遍。」阿禾「可车要开了！」","blind":"方括号里的无声动作改变了下一句的意思。只划出台词，观众可能以为小满真想帮忙。","practice":"两位演员核对首句和末句，主持人单独圈出方括号里的动作。两轮都不用真实道具。","quiz":{"q":"若只能标一处影响理解的信息，优先标哪里？","choices":["阿禾末句的感叹号","小满把钥匙藏起来的动作"],"answer":"小满把钥匙藏起来的动作","why":"动作和帮忙找钥匙的承诺互相矛盾，构成了这一场的戏剧冲突。"},"refs":[]},{"id":"aim","name":"听辨目标","group":"文本与目标","icon":"target","meaning":"主持人先私下定好判断标准。听众能说出谁把钥匙藏在哪儿，并指出这和哪句台词矛盾。","blind":"先问「小满为什么藏钥匙」会泄露答案。剧本也没交代动机，不能按猜测打分。","practice":"每轮结束只问「刚才发生了什么？哪句话让你觉得奇怪？」请听众说出依据。","quiz":{"q":"听众说小满藏了钥匙，却不知道他为什么这么做。接下来该问什么？","choices":["你听到的哪句话跟这个动作矛盾？","他是否想让阿禾错过车？"],"answer":"你听到的哪句话跟这个动作矛盾？","why":"第一问核对文本中的冲突，第二问引入了没有明确答案的动机。"},"refs":[]},{"id":"read","name":"两轮桌读","group":"排练与复盘","icon":"layers","meaning":"第一轮只念引号里的台词。第二轮在阿禾首句后，由主持人平声读出括号中的动作，再让小满接话。","blind":"换座、换演员、改语速和加旁白同时发生，就说不清哪项变化帮到了听众。","practice":"主持人说「第一遍只听，结束后说说发生了什么」。记下原话，再按原座位、原语速加读动作，问同一个问题。","quiz":{"q":"两轮要比较舞台提示的作用，第二轮怎么读？","choices":["换人读小满并加上动作","演员和语速不变，只加读动作"],"answer":"演员和语速不变，只加读动作","why":"只改变一个地方更容易比较。重复收听本身也可能影响结果。"},"refs":[]},{"id":"review","name":"听后复盘","group":"排练与复盘","icon":"check","meaning":"分别记下听众两轮的原话。若从「小满在帮忙」变为「他藏了钥匙还说帮找」，就保留这句旁白供下次试读。","blind":"同一个人听两遍会更熟悉。一次反馈只帮助这组人决定下一次怎么读，不能推断所有观众都会听懂。","practice":"在手机里记「第一轮原话、第二轮原话、下次只改哪一处、谁来改」。若听不清字，先复查座位。若字句清楚却顺序混乱，就核对旁白插入点。","quiz":{"q":"听众第二轮连「杯底」两个字都没听清，先排查什么？","choices":["回到最远座位试音，检查是否有人抢话","先给听众讲解小满的心理活动"],"answer":"回到最远座位试音，检查是否有人抢话","why":"先确认关键词确实传到了听众耳中，再讨论角色和情节。"},"refs":[]}],"links":[{"from":"scene","to":"cast","label":"决定分工","why":"两名说话人加一个无声动作，需要两位演员和一位兼读提示的主持人。","refs":[]},{"from":"scene","to":"aim","label":"提出问题","why":"藏钥匙和答应找钥匙形成反差，可以通过听众复述检验。","refs":[]},{"from":"aim","to":"cast","label":"留出听众","why":"要知道没有剧本的人能否听懂，第四位朋友就要保留第一次听的机会。","refs":[]},{"from":"cast","to":"venue","label":"限定时段","why":"找四个人都有空的连续 12 分钟，再匹配能免费使用的房间。","refs":[]},{"from":"cast","to":"read","label":"明确接话","why":"主持人读完「杯底」，小满再说「我陪你再找一遍」。抢话会盖住地点。","refs":[]},{"from":"venue","to":"read","label":"验证听距","why":"最远处能听清试音再开读，两轮保持座位相同。","refs":[]},{"from":"aim","to":"review","label":"确定标准","why":"记录谁藏了什么、藏在哪里、说了哪句相反的话。动机猜测单独记。","refs":[]},{"from":"read","to":"review","label":"提供对照","why":"两轮各留下听众的一句原话，检查加读后是否能说出矛盾。","refs":[]},{"from":"review","to":"venue","label":"复查听距","why":"如果听众听不清「杯底」，先把座位移近，换一句试音再核对。","refs":[]},{"from":"review","to":"scene","label":"标注提示","why":"若第二轮才听清情节，就在原稿阿禾首句后标上「主持人读动作」，留给下次排练。","refs":[]}],"goals":[{"name":"带一次桌读","start":"cast","flag":"先分工","lead":"主持人操作地图。听众先别看屏幕，等两轮读完再一起复盘。","finish":"零支出完成两轮，留下两句听众原话和一条可复试的决定。","practice":true,"steps":[{"when":"0–3 分钟","node":"cast","title":"分工并试音","task":"两位演员和主持人看「剧本选段」，请第四人背对屏幕。按「找场地」的练习做一次试音。","check":"四人清楚自己的任务，听众没看到剧本且能复述试音里的两个细节。"},{"when":"3–7 分钟","node":"read","title":"读两遍","task":"首轮只念台词，第二轮加读动作。每次都问「刚才发生了什么？哪句话让你觉得奇怪？」","check":"笔记里有两次独立复述，第一轮结束时没有公布答案。"},{"when":"7–12 分钟","node":"review","title":"对照并定改法","task":"一起看原文，对比两次复述。听不清先试音，漏了动作就核对接话点。服装、道具和宣传留到以后。","check":"写明下次保留或调整哪一处、原因和负责人。"}]},{"name":"看懂筹备关系","start":"scene","flag":"从剧本看","lead":"沿着选段、分工和场地看条件，再用听众的反馈倒推哪里需要改。","finish":"能向同伴讲清一条筹备链和两种失误各自的补救办法。","steps":[{"when":"现在","node":"scene","title":"数清声音","task":"从选段找出所有角色和动作，说明只招两位演员还缺什么。","check":"能指出两位演员、兼任旁白的主持人和一位独立听众分别解决什么问题。"},{"when":"接着","node":"venue","title":"传递条件","task":"从四人分工推到共同空档，再说清如何检验房间是否合用。","check":"说出时长、座位、费用和远端试音四项要求。"},{"when":"最后","node":"review","title":"倒查漏听","task":"比较「听不见杯底」和「没读藏钥匙的动作」。海报与服装可以晚些安排。","check":"前者能回到试音或抢话问题，后者能找到漏掉的提示并指定谁读。"}]}],"sources":[]},"before":"# 小型读剧会 · 从选定剧本到桌读 · 知路\n\n\u003e 剧本已经选好了。我只想到了招演员、找场地，还想带大家做一次不用花钱的桌读演练。\n\n虚构短剧《杯底》已选定。假设四位朋友已有手机，可免费借用一间安静的房间。用 12 分钟检验一处剧情能否被听懂。真实场地和人员档期仍待确认。\n\n## 01 全局地图\n\n**带一次桌读** · 从「招演员」开始。主持人操作地图。听众先别看屏幕，等两轮读完再一起复盘。\n\n**看懂筹备关系** · 从「剧本选段」开始。沿着选段、分工和场地看条件，再用听众的反馈倒推哪里需要改。\n\n**人员与空间**　招演员 / 找场地\n\n**文本与目标**　剧本选段 / 听辨目标\n\n**排练与复盘**　两轮桌读 / 听后复盘\n\n## 02 知识清单\n\n### 招演员 · 你提到的\n\n请两位朋友分读阿禾和小满，第三人主持、计时并兼读舞台提示，第四人当没看过剧本的听众。\n\n**容易忽略**　把剧本发到全员群，听众就可能凭记忆补全漏读的动作。\n\n**练习**　主持人先口头分工，只给两位演员看「剧本选段」。让听众背对演员，先别往下看。\n\n### 找场地 · 你提到的\n\n用四个人现有的免费空间。听众坐在最远的位置，闭眼听一句与剧情无关的试音。\n\n**容易忽略**　桌子坐得下四个人，也可能有噪声盖住轻声说的词。\n\n**练习**　请一人正常说「蓝杯旁边有三颗糖」。听众若复述不出颜色或数量，就移近座位，用另一句话再试。\n\n### 剧本选段 · 剧本已选\n\n《杯底》唯一一场。阿禾「我的钥匙呢？」〔小满把钥匙压在杯底。〕小满「我陪你再找一遍。」阿禾「可车要开了！」\n\n**容易忽略**　方括号里的无声动作改变了下一句的意思。只划出台词，观众可能以为小满真想帮忙。\n\n**练习**　两位演员核对首句和末句，主持人单独圈出方括号里的动作。两轮都不用真实道具。\n\n### 听辨目标\n\n主持人先私下定好判断标准。听众能说出谁把钥匙藏在哪儿，并指出这和哪句台词矛盾。\n\n**容易忽略**　先问「小满为什么藏钥匙」会泄露答案。剧本也没交代动机，不能按猜测打分。\n\n**练习**　每轮结束只问「刚才发生了什么？哪句话让你觉得奇怪？」请听众说出依据。\n\n### 两轮桌读\n\n第一轮只念引号里的台词。第二轮在阿禾首句后，由主持人平声读出括号中的动作，再让小满接话。\n\n**容易忽略**　换座、换演员、改语速和加旁白同时发生，就说不清哪项变化帮到了听众。\n\n**练习**　主持人说「第一遍只听，结束后说说发生了什么」。记下原话，再按原座位、原语速加读动作，问同一个问题。\n\n### 听后复盘\n\n分别记下听众两轮的原话。若从「小满在帮忙」变为「他藏了钥匙还说帮找」，就保留这句旁白供下次试读。\n\n**容易忽略**　同一个人听两遍会更熟悉。一次反馈只帮助这组人决定下一次怎么读，不能推断所有观众都会听懂。\n\n**练习**　在手机里记「第一轮原话、第二轮原话、下次只改哪一处、谁来改」。若听不清字，先复查座位。若字句清楚却顺序混乱，就核对旁白插入点。\n\n## 03 关联机制\n\n**剧本选段 → 招演员** · 决定分工  \n两名说话人加一个无声动作，需要两位演员和一位兼读提示的主持人。\n\n**剧本选段 → 听辨目标** · 提出问题  \n藏钥匙和答应找钥匙形成反差，可以通过听众复述检验。\n\n**听辨目标 → 招演员** · 留出听众  \n要知道没有剧本的人能否听懂，第四位朋友就要保留第一次听的机会。\n\n**招演员 → 找场地** · 限定时段  \n找四个人都有空的连续 12 分钟，再匹配能免费使用的房间。\n\n**招演员 → 两轮桌读** · 明确接话  \n主持人读完「杯底」，小满再说「我陪你再找一遍」。抢话会盖住地点。\n\n**找场地 → 两轮桌读** · 验证听距  \n最远处能听清试音再开读，两轮保持座位相同。\n\n**听辨目标 → 听后复盘** · 确定标准  \n记录谁藏了什么、藏在哪里、说了哪句相反的话。动机猜测单独记。\n\n**两轮桌读 → 听后复盘** · 提供对照  \n两轮各留下听众的一句原话，检查加读后是否能说出矛盾。\n\n**听后复盘 → 找场地** · 复查听距  \n如果听众听不清「杯底」，先把座位移近，换一句试音再核对。\n\n**听后复盘 → 剧本选段** · 标注提示  \n若第二轮才听清情节，就在原稿阿禾首句后标上「主持人读动作」，留给下次排练。","after":"## 自测\n\n**1. 两位演员已到，另外两位怎样分工更方便检验剧情？**\n- 一人主持兼旁白，一人脱稿听\n- 两人都跟着剧本核对台词\n\n**2. 哪项结果更支持直接开始桌读？**\n- 房间正好有四把椅子\n- 远端听众能复述试音里的颜色和数量\n\n**3. 若只能标一处影响理解的信息，优先标哪里？**\n- 阿禾末句的感叹号\n- 小满把钥匙藏起来的动作\n\n**4. 听众说小满藏了钥匙，却不知道他为什么这么做。接下来该问什么？**\n- 你听到的哪句话跟这个动作矛盾？\n- 他是否想让阿禾错过车？\n\n**5. 两轮要比较舞台提示的作用，第二轮怎么读？**\n- 换人读小满并加上动作\n- 演员和语速不变，只加读动作\n\n**6. 听众第二轮连「杯底」两个字都没听清，先排查什么？**\n- 回到最远座位试音，检查是否有人抢话\n- 先给听众讲解小满的心理活动\n\n### 参考答案\n\n1. **一人主持兼旁白，一人脱稿听**　留一位没看过文本的人，才能发现声音里缺失的信息。\n2. **远端听众能复述试音里的颜色和数量**　座位数只说明坐得下，复述才检验了听辨条件。\n3. **小满把钥匙藏起来的动作**　动作和帮忙找钥匙的承诺互相矛盾，构成了这一场的戏剧冲突。\n4. **你听到的哪句话跟这个动作矛盾？**　第一问核对文本中的冲突，第二问引入了没有明确答案的动机。\n5. **演员和语速不变，只加读动作**　只改变一个地方更容易比较。重复收听本身也可能影响结果。\n6. **回到最远座位试音，检查是否有人抢话**　先确认关键词确实传到了听众耳中，再讨论角色和情节。\n\n## 资料与边界\n\n虚构短剧《杯底》已选定。假设四位朋友已有手机，可免费借用一间安静的房间。用 12 分钟检验一处剧情能否被听懂。真实场地和人员档期仍待确认。\n\n本图未附外部来源。","tasks":"## 04 行动路径\n\n### 带一次桌读\n\n**完成标准**　零支出完成两轮，留下两句听众原话和一条可复试的决定。\n\n- [ ] **0–3 分钟 · 分工并试音**　两位演员和主持人看「剧本选段」，请第四人背对屏幕。按「找场地」的练习做一次试音。  \n  验收　四人清楚自己的任务，听众没看到剧本且能复述试音里的两个细节。　回看「招演员」\n- [ ] **3–7 分钟 · 读两遍**　首轮只念台词，第二轮加读动作。每次都问「刚才发生了什么？哪句话让你觉得奇怪？」  \n  验收　笔记里有两次独立复述，第一轮结束时没有公布答案。　回看「两轮桌读」\n- [ ] **7–12 分钟 · 对照并定改法**　一起看原文，对比两次复述。听不清先试音，漏了动作就核对接话点。服装、道具和宣传留到以后。  \n  验收　写明下次保留或调整哪一处、原因和负责人。　回看「听后复盘」\n\n### 看懂筹备关系\n\n**完成标准**　能向同伴讲清一条筹备链和两种失误各自的补救办法。\n\n- [ ] **现在 · 数清声音**　从选段找出所有角色和动作，说明只招两位演员还缺什么。  \n  验收　能指出两位演员、兼任旁白的主持人和一位独立听众分别解决什么问题。　回看「剧本选段」\n- [ ] **接着 · 传递条件**　从四人分工推到共同空档，再说清如何检验房间是否合用。  \n  验收　说出时长、座位、费用和远端试音四项要求。　回看「找场地」\n- [ ] **最后 · 倒查漏听**　比较「听不见杯底」和「没读藏钥匙的动作」。海报与服装可以晚些安排。  \n  验收　前者能回到试音或抢话问题，后者能找到漏掉的提示并指定谁读。　回看「听后复盘」","key":"4b4478ba2deadb5de0ac"}</script>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const pack=JSON.parse($('payload').textContent);
+const {nodes,links,goals,sources,models=[],title,scope,input,layout,memo=''}=pack.data;
+const byId=new Map(nodes.map(n=>[n.id,n]));
+const idx=id=>nodes.findIndex(n=>n.id===id);
+const relations=id=>[...links.filter(e=>e.from===id),...links.filter(e=>e.to===id)];
+const num=n=>String(n).padStart(2,'0');
+const groups=[...new Set(nodes.map(n=>n.group))];
+const colors=['#234dc5','#00786d','#ad520e','#6942b0','#9c425c','#385575'];
+const color=n=>colors[groups.indexOf(n.group)%colors.length];
+const icons='box store horn card truck pin help chart book tool layers target check idea link code'.split(' ');
+const flow=layout==='flow'&&nodes.length<=10&&nodes.every(n=>Array.from(n.name).reduce((k,v)=>k+(v.charCodeAt(0)<128 ? .57 : 1),0)<=(nodes.length>8?4:5.6));
+const el=(tag,cls='',txt='')=>{const t=document.createElement(tag);if(cls)t.className=cls;t.textContent=txt;return t};
+function button(cls,txt,fn){const b=el('button',cls,txt);b.onclick=fn;return b}
+function press(b,v){b.setAttribute('aria-pressed',String(v))}
+function icon(t){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','ic');svg.setAttribute('aria-hidden','true');
+  const use=document.createElementNS(svg.namespaceURI,'use');use.setAttribute('href','#i-'+t);svg.append(use);return svg
+}
+function graphic(n){return n.icon?icon(icons.indexOf(n.icon)):el('span','',num(idx(n.id)+1))}
+function refText(parent,txt,refs){
+  parent.textContent=txt;
+  for(const r of refs){
+    const i=sources.findIndex(s=>s.id===r);
+    const a=el('a','ref','['+(i+1)+']');a.title=sources[i].title;
+    a.href='#source-'+i;a.setAttribute('aria-label','资料 '+(i+1)+' '+a.title);parent.append(a);
+  }
+}
+const key='zhilu-v1-'+pack.key;
+let stored=null,canStore=true;
+try{stored=JSON.parse(localStorage.getItem(key))}catch{canStore=false}
+const done=goals.map((g,i)=>g.steps.map((s,j)=>typeof stored?.done?.[i]?.[j]==='boolean'?stored.done[i][j]:!!s.done));
+const answers=nodes.map((n,i)=>n.quiz.choices.includes(stored?.answers?.[i])?stored.answers[i]:null);
+let goal=Number.isInteger(stored?.goal)&&goals[stored.goal]?stored.goal:0;
+let active=byId.has(stored?.active)?stored.active:goals[goal].start;
+let list=false,review=false,edge=0,qNo=idx(active),target,objectURL;
+$('memo').value=typeof stored?.memo==='string'?stored.memo:memo;
+function exportNotes(){
+  const boxes=done.flat();let k=0;
+  const path=pack.tasks.replace(/^- \[[ x]\]/gm,()=>'- ['+(boxes[k++]?'x':' ')+']');
+  const log=answers.map((a,i)=>num(i+1)+' · '+nodes[i].name+'　'+(a===null?'未答':(a===nodes[i].quiz.answer?'答对':'待复习')+' · '+a));
+  const quote=s=>s.split(/\r?\n/).map(l=>'> '+l.replace(/[\\\x60*_\[\]<>!~|]/g,'\\$&')).join('\n');
+  const result=[pack.before,path,pack.after,'## 学习记录',quote('当前目标　'+goals[goal].name+'　上次查看　'+byId.get(active).name),log.map(quote).join('\n>\n'),'## 我的笔记',quote($('memo').value)].join('\n\n');
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL=URL.createObjectURL(new Blob([result+'\n'],{type:'text/markdown;charset=utf-8'}));
+  $('download').href=objectURL;
+}
+function persist(){
+  if(canStore)try{localStorage.setItem(key,JSON.stringify({done,answers,memo:$('memo').value,goal,active}))}catch{canStore=false}
+  $('storage').textContent=canStore?'进度保存在当前浏览器。换设备前请导出笔记。':'浏览器无法保存进度。请在关闭前导出笔记。';
+}
+$('download').download=title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,80)+'-学习笔记.md';
+$('download').href='#';$('download').addEventListener('click',exportNotes);
+$('save').onclick=()=>$('download').click();
+$('memo').addEventListener('input',persist);
+$('subject').textContent=title;$('scope').textContent=scope;$('input').textContent='起点　'+input;
+$('layout').textContent=layout==='flow'?'流程地图':'关系地图';
+$('mob').textContent=layout==='flow'?'按编号看流程，点选环节查看解释。':'点选节点，查看它和其他模块的关系。';
+sources.forEach((s,i)=>{
+  const p=el('div','source');p.id='source-'+i;
+  const t=el(s.url?'a':'b','','['+(i+1)+'] '+s.title);
+  if(s.url){t.href=s.url;t.target='_blank';t.rel='noreferrer noopener'}
+  p.append(t,el('span','',s.note+(s.date?' · '+s.date:'')));$('sources').append(p)
+});
+if(!sources.length)$('sources').append(el('p','hint','本图未附外部来源。'));
+const station=[],row=[];
+const choose=id=>{select(id);if(innerWidth<=880)$('detail').scrollIntoView({block:'nearest'})};
+function mapButtons(n){
+  const i=idx(n.id),b=button(flow?'station':'tile','',()=>choose(n.id));
+  b.style.setProperty('--tone',color(n));b.style.setProperty('--hue',color(n));
+  b.style.setProperty('--halo',color(n)+'20');
+  const r=button('entry','',()=>choose(n.id));
+  r.append(el('span','num',num(i+1)),el('em','',n.name),el('span','explain',n.quiz.q));
+  for(const item of [b,r])item.setAttribute('aria-controls','detail');
+  $('index').append(r);row.push(r);station.push(b);
+}
+nodes.forEach(mapButtons);
+const board=$('board');
+function drawFlow(){
+  board.className='board';
+  const count=nodes.length,top=count<4?count:Math.ceil(count/2),low=count-top;
+  const pos=nodes.map((n,i)=>{
+    const up=i<top,m=up?top:low;
+    const x=m===1?380:Math.round((up?78:690)+(up?1:-1)*(i-(up?0:top))*570/(m-1));
+    return [x,low===0?147:up?92:234]
+  });
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','roads');svg.setAttribute('viewBox','0 0 760 328');svg.setAttribute('aria-hidden','true');board.append(svg);
+  function shape(tag,attrs){
+    const node=document.createElementNS(svg.namespaceURI,tag);
+    for(const k in attrs)node.setAttribute(k,attrs[k]);svg.append(node);return node
+  }
+  function arrow(p,c,rate=.5){
+    const len=p.getTotalLength(),pt=p.getPointAtLength(len*rate),d=p.getPointAtLength(len*rate+1);
+    const theta=Math.atan2(d.y-pt.y,d.x-pt.x)*180/Math.PI;
+    shape('circle',{cx:pt.x,cy:pt.y,r:9,fill:c});
+    shape('path',{d:'M-2 -4.5 L2.5 0 -2 4.5',stroke:'#fff',fill:'none','stroke-width':2.4,'stroke-linecap':'round',transform:'translate('+pt.x+' '+pt.y+') rotate('+theta+')'})
+  }
+  const extra=[];
+  for(const e of links){
+    const i=idx(e.from),j=idx(e.to),[x,y]=pos[i],[a,b]=pos[j];
+    const close=i===count-1&&j===0;
+    if(j!==i+1&&!close){extra.push(e);continue}
+    const c=close?color(nodes[i]):color(nodes[j]);
+    const route=close&&!low?'M'+x+' '+y+' C'+x+' 299 '+a+' 299 '+a+' '+b:y===b?'M'+x+' '+y+' L'+a+' '+b:'M'+x+' '+y+' C'+x+' '+b+' '+a+' '+y+' '+a+' '+b;
+    const p=shape('path',{d:route,fill:'none',stroke:c,'stroke-width':7.5,'stroke-linecap':'round'});
+    arrow(p,c)
+  }
+  if(extra.length===1){
+    const e=extra[0],[x,y]=pos[idx(e.from)],[a,b]=pos[idx(e.to)];
+    const d='M'+x+' '+y+' Q'+x+' 173 '+(x+(a-x)*.23)+' 173 H'+(a+(x-a)*.23)+' Q'+a+' 173 '+a+' '+b;
+    if(low&&Math.abs(a-x)>265){
+      shape('path',{d,stroke:'#aa530f','stroke-width':2.3,'stroke-dasharray':'5 6',fill:'none'});
+      const middle=(x+a)/2,short=e.label.length<=7?e.label:'跨环节联系';
+      const w=short.length*15+48;
+      shape('rect',{x:middle-w/2,y:158,width:w,height:30,rx:15,fill:'#fffaf3',stroke:'#ebcca8'});
+      shape('text',{x:middle,y:178,'text-anchor':'middle','font-size':14,fill:'#95460a'}).textContent=(a<x?'← ':'')+short+(a>x?' →':'');
+    }
+  }
+  nodes.forEach((n,i)=>{
+    const b=station[i],disc=el('span','disc'),name=el('span','name',n.name);
+    if(i>=top)b.classList.add('low');
+    if(i===top-1||i===top)b.classList.add('end');
+    if(i===count-1)b.classList.add('leftmost');
+    disc.append(graphic(n));name.dataset.order=n.icon?num(i+1):'';
+    b.style.setProperty('--x',pos[i][0]/7.6+'%');b.style.setProperty('--y',pos[i][1]/3.28+'%');
+    b.append(disc,name,el('span','begin'));board.append(b)
+  });
+  for(const [i,g] of groups.entries()){
+    const t=el('span'),line=el('i');line.style.setProperty('--tone',colors[i%colors.length]);t.append(line,g);$('legend').append(t)
+  }
+  if(svg.querySelector('[stroke-dasharray]')){const t=el('span','extra');t.append(el('i'),'跨环节联系');$('legend').append(t)}
+}
+function drawNetwork(){
+  board.className='network';$('legend').hidden=true;
+  for(const group of groups){
+    const block=el('div','netgroup'),r=el('div','netrow');
+    block.append(el('h3','',group),r);board.append(block);
+    nodes.forEach((n,i)=>{
+      if(n.group!==group)return;
+      block.style.setProperty('--tone',color(n));
+      const label=el('span','',n.name);label.append(el('small'));station[i].append(graphic(n),label);r.append(station[i]);
+    })
+  }
+  const trail=el('div');trail.id='nettrail';board.append(trail)
+}
+if(flow)drawFlow();else drawNetwork();
+function updateRows(){
+  const g=goals[goal],here=byId.get(active);
+  nodes.forEach((n,i)=>{
+    const b=station[i],selected=n.id===active,isStart=n.id===g.start;
+    const flag=g.flag||'从这里开始';
+    press(b,selected);press(row[i],selected);
+    b.setAttribute('aria-label',num(i+1)+' '+n.name+(isStart?'，'+flag:'')+(n.status?'，'+n.status:''));
+    if(flow){
+      const tag=b.querySelector('.begin');tag.hidden=!isStart;tag.textContent=flag
+    }else{
+      const e=links.find(l=>(l.from===active&&l.to===n.id)||(l.from===n.id&&l.to===active));
+      const text=selected?'当前节点':e?(e.from===active?'→ '+e.label:e.label+' → 当前'):(isStart?flag:n.status||'');
+      b.classList.toggle('related',!!e);b.querySelector('small').textContent=text;
+    }
+  });
+  $('topic').textContent=here.name;
+  if(here.status)$('topic').append(' ',el('span','tag',here.status));
+  $('seq').textContent=num(idx(active)+1)+' / '+num(nodes.length);
+  refText($('meaning'),here.meaning,here.refs);$('blind').textContent=here.blind;
+  $('models').replaceChildren();
+  for(const m of models.filter(m=>m.node===active)){
+    const a=el('a','model',m.title+' ↗');a.href='./'+m.file;a.target='_blank';a.rel='noopener';$('models').append(a)
+  }
+  $('exercise').hidden=!(g.practice&&here.practice);
+  $('exercise').replaceChildren(el('b','','练习　'),here.practice||'');
+}
+function showEdge(){
+  const es=relations(active),e=es[edge],a=byId.get(e.from),b=byId.get(e.to);
+  $('more').hidden=es.length<2;$('more').textContent='换一条 '+(edge+1)+'/'+es.length;
+  $('pair').replaceChildren(a.name,icon('arrow'),b.name,el('small','',e.label));
+  refText($('relation'),e.why,e.refs);
+  if(!flow)$('nettrail').textContent=a.name+'　→　'+e.label+'　→　'+b.name;
+  target=e.from===active?b:a;
+  $('next').replaceChildren((target===b?'前往 · ':'回看 · ')+target.name,icon('arrow'));
+}
+function select(id,save=true){
+  active=id;edge=0;$('pit').open=false;updateRows();showEdge();if(save)persist()
+}
+$('more').onclick=()=>{edge=(edge+1)%relations(active).length;showEdge()};
+$('next').onclick=()=>choose(target.id);
+function toggle(){
+  $('mapArea').hidden=list;$('index').hidden=!list;
+  $('toggle').replaceChildren(icon(list?'map':'list'),list?'返回地图':'查看清单')
+}
+$('toggle').onclick=()=>{list=!list;toggle()};
+function count(){
+  $('count').textContent='已完成 '+done[goal].filter(Boolean).length+' / '+done[goal].length
+}
+function tasks(){
+  const g=goals[goal];$('steps').replaceChildren();
+  const word=byId.get(g.start).name,at=g.lead.indexOf(word);
+  if(at<0)$('lead').textContent=g.lead;
+  else $('lead').replaceChildren(g.lead.slice(0,at),el('b','',word),g.lead.slice(at+word.length));
+  $('hint').textContent=g.finish;
+  [...$('goals').children].forEach((b,i)=>press(b,i===goal));
+  g.steps.forEach((s,i)=>{
+    const item=el('div','step'),head=el('h3','stepTitle'),label=el('label'),box=el('input');
+    box.type='checkbox';box.checked=done[goal][i];
+    box.onchange=()=>{done[goal][i]=box.checked;count();persist()};
+    label.append(box,el('span','',s.title));head.append(el('span','when',s.when),label);
+    const det=el('details');
+    det.append(el('summary','','怎样算完成？'),el('p','',s.check),
+      button('link','回看 · '+byId.get(s.node).name,()=>{select(s.node);$('detail').scrollIntoView({block:'center'})}));
+    item.append(head,el('p','',s.task),det);$('steps').append(item);
+  });count();
+}
+goals.forEach((g,i)=>$('goals').append(button('',g.name,()=>{goal=i;tasks();select(g.start)})));
+$('goals').parentElement.hidden=goals.length===1;
+function results(){
+  let right=0,wrong=0;
+  nodes.forEach((n,i)=>{
+    const b=$('qnav').children[i],value=answers[i];
+    let mark='';
+    if(value!==null){if(value===n.quiz.answer){mark='✓';right++}else{mark='×';wrong++}}
+    press(b,i===qNo);b.textContent=(i+1)+mark;
+    b.setAttribute('aria-label',n.name+' '+(mark==='✓'?'正确':mark?'待复习':'未答'))
+  });
+  $('stats').textContent='共 '+nodes.length+' 题　·　答对 '+right+'　·　待复习 '+wrong+'　·　未答 '+(nodes.length-right-wrong);
+  const q=nodes[qNo].quiz,chosen=answers[qNo],rightNow=q.answer===chosen;
+  [...$('choices').children].forEach((b,i)=>{
+    const option=q.choices[i];press(b,option===chosen);
+    b.className=option===chosen?(rightNow?'right':'wrong'):'';
+    b.textContent=String.fromCharCode(i+65)+'　'+option+(option===chosen?(rightNow?'  ✓':'  ×'):'')
+  });
+  $('feedback').className=chosen===null?'':rightNow?'right':'wrong';
+  $('feedback').textContent=chosen===null?'':(rightNow?'答对了。':'再想想。正确答案是「'+q.answer+'」。')+q.why;
+  $('forward').textContent=qNo<nodes.length-1?'下一题':wrong?'回顾错题':right<nodes.length?'继续答题':'回到地图';
+}
+function question(i){
+  qNo=i;const n=nodes[i],q=n.quiz;
+  $('studyTitle').textContent=title+' · 自测';
+  $('qname').textContent=n.name;$('qnum').textContent=num(i+1)+' / '+num(nodes.length);
+  $('question').textContent=q.q;$('reread').textContent='回看 · '+n.name;$('choices').replaceChildren();
+  for(const opt of q.choices)$('choices').append(button('','',()=>{answers[i]=opt;results();persist()}));
+  results()
+}
+function page(study,id=active){
+  review=study;press($('home'),!study);press($('review'),study);
+  $('demo').hidden=study;$('study').hidden=!study;
+  $('bottom').textContent=study?'返回知识地图':'自测与笔记';
+  if(study)question(idx(id));else select(id);
+  $(study?'review':'home').focus({preventScroll:true});window.scrollTo(0,0);
+}
+nodes.forEach((n,i)=>$('qnav').append(button('',String(i+1),()=>question(i))));
+$('forward').onclick=()=>{
+  let i=qNo+1;
+  if(i===nodes.length){
+    i=nodes.findIndex((n,j)=>answers[j]!==null&&answers[j]!==n.quiz.answer);
+    if(i<0)i=answers.indexOf(null);
+    if(i<0){page(false);return}
+  }
+  question(i);$('qname').scrollIntoView({block:'nearest'})
+};
+$('reread').onclick=()=>{page(false,nodes[qNo].id);$('detail').scrollIntoView({block:'nearest'})};
+$('review').onclick=$('quiz').onclick=()=>page(true);
+$('home').onclick=$('return').onclick=()=>page(false);
+$('bottom').onclick=()=>page(!review);
+toggle();tasks();select(active);
+</script>
+</body></html>
